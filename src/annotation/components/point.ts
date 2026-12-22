@@ -106,6 +106,7 @@ const drawG2: AnnotationDraw<'point', 'g2'> = (annotations, context) => {
         shape,
         layer: preset?.layer,
         point: {
+          inheritStroke: annotation.style?.stroke === undefined && preset?.outline === undefined,
           size,
           radius,
           fallbackColor: stroke,
