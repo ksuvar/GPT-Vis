@@ -1,6 +1,7 @@
 import type { SingleMark } from '@antv/g2';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BulletConfig, GPTVisConfig } from '../../src';
+import { THEME_PRESETS } from '../../src/theme/presets';
 import { Bullet } from '../../src/vis/bullet';
 import { chartOptions } from '../helpers/renderers';
 
@@ -30,6 +31,25 @@ beforeEach(() => {
 });
 
 describe('bullet rendering', () => {
+  it.each(THEME_PRESETS)('keeps target ticks perpendicular to the bars in $id', ({ id }) => {
+    const chart = Bullet({ ...options, theme: id });
+    const data = [{ category: 'A', measures: [5], targets: [8] }];
+    for (const orientation of ['horizontal', 'vertical'] as const) {
+      chart.render({ data, orientation, compact: orientation === 'horizontal', legend: true });
+      const { children, theme } = chartOptions.at(-1);
+      const [separator, target, hover] = children.slice(-3);
+      const shape = orientation === 'horizontal' ? 'line' : 'hyphen';
+      expect(target.style.shape).toBe(shape);
+      expect(target.encode.size).toBeGreaterThanOrEqual(orientation === 'horizontal' ? 6.5 : 11);
+      expect(separator.style.shape).toBe(shape);
+      expect(separator.encode.size).toBe(target.encode.size);
+      expect(target.legend.color.itemMarker).toBe(shape);
+      const color = target.scale.color.range[0];
+      expect(color).not.toBe(theme.view.viewFill);
+      expect(hover.tooltip.items[1](hover.data[0]).color).toBe(color);
+    }
+  });
+
   it('clears the title on rerender even when a subtitle remains', () => {
     const chart = Bullet(options);
     const data = [{ category: 'West', measures: [30] }];

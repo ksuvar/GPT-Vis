@@ -4,6 +4,11 @@ import { getThemeObject } from '../../src/theme/g2';
 const base = { id: 'test', label: 'Test' } as const;
 
 describe('G2 theme mapping', () => {
+  it('provides separate marker, value and focus gaps for G2 legend measurement', () => {
+    const { theme } = getThemeObject('bullet', 'neon-circuit');
+    expect(theme.legendCategory?.itemSpacing).toEqual([6, 0, 0]);
+  });
+
   it('maps visual mark fields without exposing data, layout or behavior', () => {
     const { mark } = getThemeObject('scatter', base, {
       mark: {
